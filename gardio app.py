@@ -25,3 +25,24 @@ embeddings = np.array(embeddings).astype("float32")
 index.add(embeddings)
 
 print(f"Stored {index.ntotal} chunks in FAISS.")
+
+
+def Embed(text):
+
+    text_Embedgging = model.encode(text)
+    text_Embedgging = np.array(text_Embedgging).astype("float32")
+
+    return text_Embedgging
+
+
+
+while(True):
+
+    user = input("Ask: ")
+
+    q = model.encode(user)
+    q= np.array([q]).astype("float32")
+
+    D, I = index.search(q,1)
+
+    print(chunks[I[0][0]])
