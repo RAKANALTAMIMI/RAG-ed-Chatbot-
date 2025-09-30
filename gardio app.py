@@ -1,28 +1,27 @@
-import requests
-import gradio as gr
+from sentence_transformers import SentenceTransformer
+import faiss
+import numpy as np
 
-def chatbot_response(message, history):
-    try:
-        r = requests.post("http://localhost:1234/v1/completions", json={
-            "model": "openai/gpt-oss-20b",
-            "prompt": message,
-            "max_tokens": 3000,
-            "temperature": 0.7
-        })
-        if r.status_code == 200:
-            data = r.json()
-            return data["choices"][0]["text"].split("<|message|>")[-1].strip()
+# 1. Load embedding model
+model = SentenceTransformer("all-MiniLM-L6-v2")
+dim = model.get_sentence_embedding_dimension()
 
-        else:
-            return f"Error: {r.status_code} - {r.text}"
-    except Exception as e:
-        return f"Error: {str(e)}"
+# 2. Initialize FAISS index (L2 similarity)
+index = faiss.IndexFlatL2(dim)
 
-demo = gr.ChatInterface(
-    chatbot_response,
-    type="messages",
-    autofocus=False
-)
+# 3. Input text (pretend user pasted ToS)
+text = """
+Artificial Intelligence is the simulation of human intelligence by machines.
+It is used in natural language processing, robotics, and computer vision.
+AI models learn from data and improve over time.
+"""
 
-if __name__ == "__main__":
-    demo.launch()
+# 4. Simple chunking (split by sentences here)
+chunks = [c.strip() for c in text.split(".") if c.strip()]
+
+# 5. Embed and add to FAISS
+embeddings = model.encode(chunks)
+embeddings = np.array(embeddings).astype("float32")
+index.add(embeddings)
+
+print(f"Stored {index.ntotal} chunks in FAISS.")
