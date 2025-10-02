@@ -1,3 +1,4 @@
+import gradio as gr
 from sentence_transformers import SentenceTransformer
 import faiss
 import numpy as np
@@ -45,38 +46,35 @@ def chatbot_response(message):
         return f"Error: {str(e)}"
 
 
-while True:
-    user = input("Ask: ")
-
+def chat_with_memory(user, history):
     q = Embed(user)
 
     if len(memory_texts) > 0:
         D, I = index.search(q, 1)
         retrieved_text = memory_texts[I[0][0]]
         augmented_prompt = f"User: {user}\nRelevant Memory: {retrieved_text}\nAnswer:"
-        print("Memory: ", augmented_prompt)
+        print(retrieved_text)
     else:
         augmented_prompt = user
 
     # LLM response
     response = chatbot_response(augmented_prompt)
-    print("Bot: ", response)
 
-    # Save both question and answer as a memory chunk
+    # Save memory
     memory_chunk = f"User: {user}\nBot: {response}"
     memory_texts.append(memory_chunk)
-
     index.add(Embed(memory_chunk))
 
+    return response
 
 
+# Gradio interface
+demo = gr.ChatInterface(
+    fn=chat_with_memory,
+    type="messages",
+    title="Concise Memory Chatbot",
+    description="A chatbot with FAISS-powered memory that stays concise."
+)
 
-
-# demo = gr.ChatInterface(
-#     chatbot_response,
-#     type="messages",
-#     autofocus=False
-# )
-
-# if __name__ == "__main__":
-#     demo.launch()
+if __name__ == "__main__":
+    demo.launch()
