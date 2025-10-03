@@ -14,7 +14,7 @@ Chatbot powered by Gradio, Sentence Transformers, and FAISS for memory retrieval
 1. **Clone the repository**
 
    ```
-   git clone <your-repo-url>
+   git clone https://github.com/RAKANALTAMIMI/RAG-ed-Chatbot-
    cd <project-folder>
    ```
 
