@@ -1,0 +1,5 @@
+gradio
+sentence-transformers
+faiss-cpu
+numpy
+requests
